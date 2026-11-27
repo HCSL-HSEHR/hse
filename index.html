@@ -29,7 +29,12 @@
     if (!src) { var s = localStorage.getItem('hs_src') || ''; if (ok(s)) src = s; }
   } catch (e) {}
   history.replaceState(null, '', location.pathname + (route ? '#' + route : ''));
-  if (!src) { m.textContent = 'Open the app once from the link in your Hawkins email.'; return; }
+  if (!src) {
+    m.textContent = 'Open the app once from the link in your Hawkins email.';
+    // A pasted link that only changes the #k= part does not reload the page, so pick it up here.
+    window.addEventListener('hashchange', function () { if (location.hash.indexOf('#k=') === 0) location.reload(); });
+    return;
+  }
   for (var t = 0; t < 3; t++) {
     try {
       var r = await fetch(src, { cache: 'no-store' });
